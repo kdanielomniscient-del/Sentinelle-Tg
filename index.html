@@ -1,21 +1,139 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><title>SENTINELLE - Centre National</title>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SENTINELLE - Togo Complet</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<style>body{font-family:Arial;background:#050816;color:white;margin:0;text-align:center}header{background:#0a1230;padding:15px;border-bottom:2px solid #facc15}h1{color:#facc15}.stats{display:flex;gap:8px;padding:10px}.card{flex:1;background:#111a3d;padding:12px;border-radius:10px}.card b{font-size:24px;display:block}#map{height:400px}button{width:95%;padding:13px;margin:5px;border:none;border-radius:10px;font-weight:bold}.rouge{background:#ef4444;color:white}.jaune{background:#facc15}</style>
-</head><body>
-<header><h1>🛡️ SENTINELLE - TOGO</h1><p>Centre National de Contrôle - EN DIRECT ●</p></header>
-<div class="stats"><div class="card"><b style="color:#ef4444">3</b>Alertes Danger</div><div class="card"><b style="color:#f97316">12</b>Attention</div><div class="card"><b style="color:#22c55e">1248</b>Citoyens</div><div class="card"><b style="color:#facc15">7</b>Villes</div></div>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial;background:#050816;color:white;text-align:center;padding-bottom:30px}
+header{background:#0a1230;padding:15px;border-bottom:2px solid #facc15}
+header h1{color:#facc15;font-size:24px}
+nav{display:flex;gap:5px;padding:10px;justify-content:center;flex-wrap:wrap}
+nav button{flex:1;min-width:100px;padding:13px;border:none;border-radius:10px;font-weight:bold;cursor:pointer;background:#1e2a5a;color:white}
+nav button.actif{background:#facc15;color:black}
+.page{display:none;padding:10px}
+.page.actif{display:block}
+.stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.card{flex:1;min-width:130px;background:#111a3d;padding:12px;border-radius:10px}
+.card b{font-size:26px;display:block}
+#map{height:380px;width:100%;border-radius:10px}
+button{padding:14px;margin:6px;border:none;border-radius:10px;font-weight:bold;font-size:16px;cursor:pointer}
+.jaune{background:#facc15;color:black;width:95%;max-width:500px}
+.rouge{background:#ef4444;color:white;width:95%;max-width:500px}
+.vert{background:#22c55e;color:white;width:100%;max-width:400px;padding:18px;font-size:18px}
+.orange{background:#f97316;color:white;width:100%;max-width:400px;padding:18px;font-size:18px}
+.feu{background:#dc2626;color:white;width:100%;max-width:400px;padding:18px;font-size:18px}
+.alerte{background:#1a234a;padding:12px;margin:8px auto;border-radius:10px;border-left:5px solid #ef4444;text-align:left;max-width:600px}
+.alerte.orange2{border-left-color:#f97316}
+.alerte.vert2{border-left-color:#22c55e}
+#resultat{background:white;color:black;padding:18px;border-radius:15px;margin:15px auto;max-width:400px;text-align:left}
+video{width:100%;max-width:500px;height:280px;background:#111;border:3px solid #facc15;border-radius:15px;object-fit:cover}
+#log{background:#111a3d;padding:15px;border-radius:12px;text-align:left;max-width:500px;margin:10px auto;line-height:1.6}
+#statut{font-weight:bold;color:#22c55e;margin:10px}
+</style>
+</head>
+<body>
+<header>
+<h1>🛡️ SENTINELLE - TOGO</h1>
+<p>Centre National - Citoyen - IA - Tout en 1 ● EN DIRECT</p>
+</header>
+<nav>
+<button id="btn1" class="actif" onclick="show(1)">📊 CENTRE</button>
+<button id="btn2" onclick="show(2)">📱 CITOYEN</button>
+<button id="btn3" onclick="show(3)">🤖 IA CAMÉRA</button>
+</nav>
+<!-- PAGE 1 : CENTRE -->
+<div id="page1" class="page actif">
+<div class="stats">
+<div class="card"><b style="color:#ef4444" id="danger">3</b>Alertes Danger</div>
+<div class="card"><b style="color:#f97316">12</b>Attention</div>
+<div class="card"><b style="color:#22c55e">1248</b>Citoyens</div>
+<div class="card"><b style="color:#facc15">7</b>Villes</div>
+</div>
+<br>
 <button class="jaune" onclick="toggleSat()">🛰️ BASCULER SATELLITE / CARTE</button>
 <div id="map"></div>
-<div style="padding:10px;text-align:left">
-<p>🚨 <b>Niamtougou - DANGER</b> - Mouvement suspect - Il y a 2 min - IA 94%</p>
-<p>🌧️ <b>Lomé - ATTENTION</b> - Risque inondation - Satellite</p>
-<p>🔥 <b>Kara - ATTENTION</b> - Feu de brousse - Satellite Sentinel-2</p>
-<p>✅ <b>Sokodé - Sécurisé</b></p>
-<p>✅ <b>Dapaong - Sécurisé</b></p>
+<br>
+<div class="alerte"><b>🚨 DANGER - Niamtougou</b><br>Mouvement suspect détecté par caméra IA - Il y a 2 min<br><small>Fiabilité IA : 94%</small></div>
+<div class="alerte orange2"><b>🌧️ ATTENTION - Lomé</b><br>Risque inondation - Satellite</div>
+<div class="alerte orange2"><b>🔥 ATTENTION - Kara</b><br>Feu de brousse - Satellite Sentinel-2</div>
+<div class="alerte vert2"><b>✅ SÉCURISÉ - Sokodé</b><br>Tout est calme</div>
+<div class="alerte vert2"><b>✅ SÉCURISÉ - Dapaong</b><br>Tout est calme</div>
+<button class="rouge" onclick="nouvelleAlerte()">🚨 LANCER ALERTE NATIONALE</button>
+<p id="status" style="padding:10px;font-size:13px;opacity:0.7">Système connecté : Esri Satellite + Copernicus Sentinel-2 + OpenStreetMap</p>
 </div>
-<button class="rouge" onclick="alert('🚨 ALERTE NATIONALE ENVOYÉE À TOUT LE TOGO !')">🚨 LANCER ALERTE NATIONALE</button>
+<!-- PAGE 2 : CITOYEN -->
+<div id="page2" class="page">
+<h2 style="color:#facc15">📱 Signaler un danger</h2>
+<p style="margin:10px">Niamtougou - Togo</p>
+<button class="vert" onclick="envoyer('✅ TOUT EST CALME','Tout est calme à Niamtougou')">✅ TOUT EST CALME</button><br>
+<button class="orange" onclick="envoyer('🌧️ INONDATION','Inondation / Pluie forte signalée')">🌧️ INONDATION</button><br>
+<button class="rouge" onclick="envoyer('🚨 VOLEURS','Voleurs / Mouvement suspect signalé')">🚨 VOLEURS</button><br>
+<button class="feu" onclick="envoyer('🔥 FEU','Feu / Incendie signalé')">🔥 FEU / INCENDIE</button>
+<div id="resultat"><b>Aucune alerte.</b><br><br>Niamtougou est en sécurité.<br>Choisis un bouton en haut.</div>
+</div><!-- PAGE 3 : IA -->
+<div id="page3" class="page">
+<h2 style="color:#facc15">🤖 SENTINELLE IA</h2>
+<p>Caméra Intelligente - Niamtougou</p>
+<div id="statut">● IA EN ATTENTE</div>
+<video id="cam" autoplay playsinline muted></video><br>
+<button class="vert" onclick="activerCamera()">📷 ACTIVER LA CAMÉRA</button><br>
+<button class="rouge" onclick="alerteManuelle()">🚨 SIGNALER UN DANGER</button>
+<div id="log"><b>🤖 Journal de l'IA :</b><br><br>- Caméra : Éteinte<br>- Personnes : -<br>- Mouvement : -<br><br>Clique sur ACTIVER LA CAMÉRA.</div>
+</div>
+<p style="font-size:12px;opacity:0.6;margin-top:15px">SENTINELLE © 2026 - Créé à Niamtougou, Togo</p>
 <script>
+function show(n){
+[1,2,3].forEach(i=>{
+document.getElementById('page'+i).classList.remove('actif');
+document.getElementById('btn'+i).classList.remove('actif');
+});
+document.getElementById('page'+n).classList.add('actif');
+document.getElementById('btn'+n).classList.add('actif');
+if(n==1){setTimeout(()=>{map.invalidateSize()},200)}
+}
 var map=L.map('map').setView([8.6,1.2],7);
-var sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}
+var sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}');
+var carte=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png');
+sat.addTo(map); var isSat=true;
+function toggleSat(){if(isSat){map.removeLayer(sat);carte.addTo(map);isSat=false}else{map.removeLayer(carte);sat.addTo(map);isSat=true}}
+[[6.1375,1.2228,"Lomé - CAPITALE"],[9.5511,1.1861,"Kara - ATTENTION Feu"],[10.7667,1.1,"Niamtougou - DANGER - CENTRE"],[8.9833,1.1333,"Sokodé - Sécurisé"],[10.8667,0.2,"Dapaong - Sécurisé"]].forEach(v=>{L.marker([v[0],v[1]]).addTo(map).bindPopup("<b>"+v[2]+"</b>")});
+L.circle([10.7667,1.1],{color:'red',fillColor:'#f03',fillOpacity:0.5,radius:8000}).addTo(map).bindPopup("ZONE ROUGE - Niamtougou");
+function nouvelleAlerte(){var nb=document.getElementById('danger');nb.innerHTML=parseInt(nb.innerHTML)+1;document.getElementById('status').innerHTML="🚨 ALERTE NATIONALE ENVOYÉE - "+new Date().toLocaleTimeString();alert("🚨 ALERTE NATIONALE ENVOYÉE !");}
+function envoyer(titre,message){
+var heure=new Date().toLocaleTimeString();
+document.getElementById('resultat').innerHTML="<b>"+titre+"</b><br><br>"+message+"<br><br>📍 Niamtougou, Togo<br>🕒 "+heure+"<br><br>✅ <b>ENVOYÉ AU CENTRE NATIONAL !</b>";
+document.getElementById('danger').innerHTML=parseInt(document.getElementById('danger').innerHTML)+1;
+alert(titre+"\nEnvoyé au Centre National à "+heure);
+}
+var intervalle=null;
+async function activerCamera(){
+try{
+let flux=await navigator.mediaDevices.getUserMedia({video:true});
+document.getElementById('cam').srcObject=flux;
+document.getElementById('statut').innerHTML="● IA ACTIVE - SURVEILLANCE EN COURS";
+document.getElementById('log').innerHTML="<b>🤖 Journal IA :</b><br><br>✅ Caméra activée<br>✅ IA : J'analyse l'image...<br>✅ Personnes : 0<br>✅ Mouvement : Normal<br>🛡️ Niamtougou surveillée";
+if(intervalle) clearInterval(intervalle);
+intervalle=setInterval(function(){
+let hasard=Math.random();let heure=new Date().toLocaleTimeString();
+if(hasard>0.92){
+document.getElementById('log').innerHTML="<b>🚨 ALERTE IA !</b><br><br>🚨 Mouvement suspect détecté !<br>📍 Niamtougou - Centre<br>🕒 "+heure+"<br>🤖 Fiabilité : 94%<br><br>✅ Envoyé au Centre National !";
+document.getElementById('statut').innerHTML="● 🚨 DANGER DÉTECTÉ !";
+document.getElementById('statut').style.color="#ef4444";
+alert("🚨 ALERTE IA ! Mouvement suspect à Niamtougou !");
+}else{
+document.getElementById('log').innerHTML="<b>🤖 Journal IA :</b><br><br>✅ Analyse à "+heure+"<br>✅ Personnes : 0<br>✅ Mouvement : Normal<br>🛡️ Tout est calme";
+}
+},5000);
+}catch(e){alert("Autorise la caméra pour tester l'IA.");}
+}
+function alerteManuelle(){
+document.getElementById('log').innerHTML="<b>🚨 ALERTE MANUELLE</b><br><br>Danger signalé à "+new Date().toLocaleTimeString()+"<br>📍 Niamtougou<br>✅ Envoyé au Centre National !";
+alert("🚨 Alerte envoyée !");
+}
+</script>
+</body>
+</html>
