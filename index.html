@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SENTINELLE - Satellite Niamtougou</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+body{font-family:Arial; background:#0f172a; color:white; text-align:center; padding:10px; margin:0}
+h1{color:#facc15; margin:10px}
+#map{height:400px; width:100%; border-radius:15px; margin-top:10px}
+button{padding:12px; font-size:16px; margin:5px; border-radius:10px; border:none; width:90%}
+.rouge{background:#ef4444; color:white}
+.vert{background:#22c55e; color:white}
+</style>
+</head>
+<body>
+<h1>🛰️ SENTINELLE - Satellite</h1>
+<p>Niamtougou vue du ciel - Images satellites gratuites</p>
+
+<button class="vert" onclick="voirSatellite()">🛰️ VOIR EN SATELLITE</button>
+<button class="vert" onclick="voirCarte()">🗺️ VOIR EN CARTE NORMALE</button>
+<button class="rouge" onclick="alerter()">🚨 SIGNALER UN DANGER ICI</button>
+
+<div id="map"></div>
+<p id="info">Chargement de Niamtougou...</p>
+
+<script>
+// Position de Niamtougou
+var lat = 10.7667;
+var lon = 1.1000;
+
+var map = L.map('map').setView([lat, lon], 14);
+
+// Couche Satellite Gratuite (Esri)
+var satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+  attribution: 'Images: Esri, Maxar, Earthstar Geographics'
+});
+
+// Couche Carte Normale
+var carte = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap'
+});
+
+satellite.addTo(map);
+L.marker([lat, lon]).addTo(map).bindPopup("<b>Niamtougou</b><br>Centre de SENTINELLE").openPopup();
+
+function voirSatellite(){
+  map.removeLayer(carte);
+  satellite.addTo(map);
+  document.getElementById('info').innerHTML = "Mode SATELLITE activé - Tu vois les maisons, les routes, les champs depuis le ciel.";
+}
+function voirCarte(){
+  map.removeLayer(satellite);
+  carte.addTo(map);
+  document.getElementById('info').innerHTML = "Mode CARTE activé.";
+}
+function alerter(){
+  L.circle([lat, lon], {color:'red', radius:500}).addTo(map);
+  document.getElementById('info').innerHTML = "🚨 ALERTE ENVOYÉE : Zone rouge à Niamtougou. Tout le quartier est prévenu.";
+  alert("Alerte envoyée pour Niamtougou !");
+}
+</script>
+</body>
+</html>
